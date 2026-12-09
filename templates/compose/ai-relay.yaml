@@ -1,0 +1,33 @@
+# documentation: https://github.com/MoyuFamily/ai-relay
+# slogan: Lightweight personal multi-relay AI API gateway for Claude Code, Codex, and Gemini Native (/v1beta) with Tier routing, 429 cooldown, and balance probing.
+# category: ai
+# tags: ai, gateway, llm, proxy, openai, claude, gemini, routing
+# logo: svgs/ai-relay.svg
+# port: 3000
+
+services:
+  ai-relay:
+    image: ghcr.io/moyufamily/ai-relay:3.3.2
+    volumes:
+      - 'ai-relay-data:/app/data'
+    environment:
+      - SERVICE_URL_AIRELAY_3000
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - RELAY_DATA_DIR=/app/data
+      - RELAY_API_KEY=${SERVICE_PASSWORD_32_RELAYAPIKEY}
+      - RELAY_ADMIN_KEY=${SERVICE_PASSWORD_32_RELAYADMINKEY}
+      - DEPLOY_URL=${SERVICE_URL_AIRELAY_3000}
+      - ENABLE_SELF_HOSTED_CRON=true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - '-e'
+        - "fetch('http://127.0.0.1:3000/health?liveness=1').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
